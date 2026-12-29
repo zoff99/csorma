@@ -283,9 +283,8 @@ OrmaBindvars *bindvar_init(OrmaBindvars *b)
 {
     if (b == NULL)
     {
+        // HINT: calloc sets items to 0 and b to NULL. returns NULL when out of memory
         b = calloc(1, sizeof(OrmaBindvars));
-        b->items = 0;
-        b->b = NULL;
     }
     return b;
 }
@@ -316,25 +315,43 @@ void bindvar_free(OrmaBindvars *b)
     free(b);
 }
 
+/*
+ * make room for one more item at the end.
+ * returns the new (zeroed) item, or NULL when out of memory. then `b` is unchanged.
+ * the caller must increase b->items.
+ */
+static OrmaBindvar *bindvar_grow(OrmaBindvars *b)
+{
+    size_t new_size = sizeof(OrmaBindvar) * ((size_t)b->items + 1);
+    OrmaBindvar *new_b = realloc(b->b, new_size);
+    if (new_b == NULL)
+    {
+        CSORMA_LOGGER_ERROR("bindvar: out of memory");
+        return NULL;
+    }
+    b->b = new_b;
+
+    OrmaBindvar *new_item = new_b + b->items;
+    memset(new_item, 0, sizeof(OrmaBindvar));
+    return new_item;
+}
+
+// HINT: takes ownership of `s`. if it can not be added, then `s` is freed here
 OrmaBindvars *bindvar_add_s(OrmaBindvars *b, csorma_s *s)
 {
+    b = bindvar_init(b);
     if (b == NULL)
     {
-        b = calloc(1, sizeof(OrmaBindvars));
-        b->items = 0;
-        b->b = NULL;
+        csorma_str_free(s);
+        return NULL;
     }
 
-    int size = sizeof(OrmaBindvar) * (b->items + 1);
-    b->b = realloc(b->b, size);
-    OrmaBindvar *tmp = b->b;
-    if (b->items > 0)
+    OrmaBindvar *tmp = bindvar_grow(b);
+    if (tmp == NULL)
     {
-        tmp = tmp + b->items;
-        memset(tmp, 0, sizeof(OrmaBindvar));
+        csorma_str_free(s);
+        return b;
     }
-    tmp->n = 0;
-    tmp->s = NULL;
 
     // HINT: add the csorma string here
     tmp->s = s;
@@ -347,23 +364,17 @@ OrmaBindvars *bindvar_add_s(OrmaBindvars *b, csorma_s *s)
 
 OrmaBindvars *bindvar_add_n(OrmaBindvars *b, int64_t n, const BINDVAR_TYPE t)
 {
+    b = bindvar_init(b);
     if (b == NULL)
     {
-        b = calloc(1, sizeof(OrmaBindvars));
-        b->items = 0;
-        b->b = NULL;
+        return NULL;
     }
 
-    int size = sizeof(OrmaBindvar) * (b->items + 1);
-    b->b = realloc(b->b, size);
-    OrmaBindvar *tmp = b->b;
-    if (b->items > 0)
+    OrmaBindvar *tmp = bindvar_grow(b);
+    if (tmp == NULL)
     {
-        tmp = tmp + b->items;
-        memset(tmp, 0, sizeof(OrmaBindvar));
+        return b;
     }
-    tmp->n = 0;
-    tmp->s = NULL;
 
     // HINT: add the number here
     tmp->n = n;
