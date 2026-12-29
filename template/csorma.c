@@ -242,11 +242,13 @@ void bindvar_dump(OrmaBindvars *b, int32_t offset)
     if (b == NULL)
     {
         CSORMA_LOGGER_ERROR("bindvar: empty");
+        return;
     }
 
     if (b->items == 0)
     {
         CSORMA_LOGGER_ERROR("bindvar: has zero items");
+        return;
     }
 
     CSORMA_LOGGER_ALWAYS("bindvar: count=%d", b->items);
