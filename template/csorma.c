@@ -39,9 +39,14 @@ csorma_s *csorma_str2_build(const char *b1)
     }
     const uint32_t b1_len = strlen(b1);
     csorma_s *out = calloc(1, sizeof(csorma_s));
-    out->s = calloc(1, b1_len + 1);
     if (out == NULL)
     {
+        return NULL;
+    }
+    out->s = calloc(1, b1_len + 1);
+    if (out->s == NULL)
+    {
+        free(out);
         return NULL;
     }
 
@@ -65,9 +70,14 @@ csorma_s *csorma_str_build(const char *b1, const uint32_t b1_len)
     }
 
     csorma_s *out = calloc(1, sizeof(csorma_s));
-    out->s = calloc(1, b1_len + 1);
     if (out == NULL)
     {
+        return NULL;
+    }
+    out->s = calloc(1, b1_len + 1);
+    if (out->s == NULL)
+    {
+        free(out);
         return NULL;
     }
     CSORMA_LOGGER_DEBUG("002:%d %p", b1_len, b1);
