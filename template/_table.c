@@ -46,8 +46,10 @@ static __@@@TABLE@@@__List* _to_list(__@@@TABLE@@@__* t)
         return NULL;
     }
 
-    // HINT: calloc sets items to 0 and l to NULL
+    // HINT: calloc sets items to 0 and l to NULL (still set it below, for clarity)
     __@@@TABLE@@@__List *result = calloc(1, sizeof(__@@@TABLE@@@__List));
+    result->items = 0;
+    result->l = NULL;
     if (result == NULL)
     {
         CSORMA_LOGGER_ERROR("out of memory");

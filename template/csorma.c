@@ -286,8 +286,11 @@ OrmaBindvars *bindvar_init(OrmaBindvars *b)
 {
     if (b == NULL)
     {
-        // HINT: calloc sets items to 0 and b to NULL. returns NULL when out of memory
+        // HINT: calloc sets items to 0 and b to NULL. returns NULL when out of memory (but still make it explicit below. for clarity)
         b = calloc(1, sizeof(OrmaBindvars));
+        b->items = 0;
+        b->b = NULL;
+
     }
     return b;
 }
