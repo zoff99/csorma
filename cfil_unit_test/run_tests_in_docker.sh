@@ -109,6 +109,17 @@ run_step table_build "$CC" $filc_flags_ \
 run_step table ./test_table
 grep -a -E "\[PASS\]|\[FAIL\]|FAIL:|Total:|Passed:|Failed:" /artefacts/table.log
 
+# HINT: -O0 for the test itself, because Fil-C needs many minutes to optimize it
+run_step columns_compile "$CC" $filc_flags_ -O0 -c \
+    -I. -Isqlite -I/workspace/unit_test -include "$test_dir_"/fail_alloc.h \
+    "$test_dir_"/test_columns.c -o test_columns.o
+run_step columns_build "$CC" $filc_flags_ \
+    -I. -Isqlite -include "$test_dir_"/fail_alloc.h \
+    test_columns.o "$test_dir_"/fail_alloc.c \
+    csorma.c logger.c Xx1.c Message.c Friendlist.c sqlite3.o -lm -lpthread -o test_columns
+run_step columns ./test_columns
+grep -a -E "\[PASS\]|\[FAIL\]|FAIL:|Total:|Passed:|Failed:|but expected" /artefacts/columns.log
+
 headline "Fil-C result"
 # HINT: a Fil-C panic about memory safety always prints this line. some tests
 #       crash on purpose in a child process, so every panic is looked at here.
