@@ -29,6 +29,7 @@
 #   make test_path         - str_buf_concat path building tests
 #   make test_str_con_null - csorma_str_con NULL b1 tests
 #   make test_unicode      - unicode & special character tests
+#   make test_memory       - memory safety & out of memory tests
 #   make asan_all          - all tests with AddressSanitizer
 #   make tsan_all          - all tests with ThreadSanitizer
 #   make ubsan_all         - all tests with UBSanitizer
@@ -77,13 +78,14 @@ ALL_BINS := $(BIN_DIR)/test_str_utils \
             $(BIN_DIR)/test_type_coercion \
             $(BIN_DIR)/test_path_build \
             $(BIN_DIR)/test_str_con_null \
-            $(BIN_DIR)/test_unicode
+            $(BIN_DIR)/test_unicode \
+            $(BIN_DIR)/test_memory_safety
 
 # Phony targets: these are always considered out-of-date
 .PHONY: all test_all test_str test_bind test_db test_schema test_resultset \
         test_thread test_clauses test_column test_logger test_busy test_leaks \
         test_bind_stmt test_error test_lifetime test_coercion test_path \
-        test_str_con_null test_unicode \
+        test_str_con_null test_unicode test_memory \
         asan_all tsan_all ubsan_all clean objs build_all
 
 # Default target
@@ -278,6 +280,15 @@ $(BIN_DIR)/test_unicode: test_unicode.c objs | $(BIN_DIR)
 		-o $@ -lm -pthread
 	@echo "  -> $@"
 
+# --- Memory safety tests ---
+# HINT: this test includes csorma.c, so csorma.o must not be linked
+$(BIN_DIR)/test_memory_safety: test_memory_safety.c $(CSORMA_C) objs | $(BIN_DIR)
+	@echo "=== Building test_memory_safety ==="
+	$(CC) $(CFLAGS) $(CFLAGS_EXTRA) $< \
+		$(BUILD_DIR)/logger.o $(BUILD_DIR)/sqlite3.o \
+		-o $@ -lm -pthread
+	@echo "  -> $@"
+
 # ============================================================
 #  Build ALL binaries
 #
@@ -288,7 +299,7 @@ $(BIN_DIR)/test_unicode: test_unicode.c objs | $(BIN_DIR)
 # ============================================================
 build_all: $(ALL_BINS)
 	@echo ""
-	@echo "=== All 18 test binaries built successfully ==="
+	@echo "=== All 19 test binaries built successfully ==="
 
 # ============================================================
 #  Run targets
@@ -423,6 +434,13 @@ test_unicode: $(BIN_DIR)/test_unicode
 	@echo "============================================================"
 	./$(BIN_DIR)/test_unicode
 
+test_memory: $(BIN_DIR)/test_memory_safety
+	@echo ""
+	@echo "============================================================"
+	@echo "  Running: Memory Safety Tests"
+	@echo "============================================================"
+	./$(BIN_DIR)/test_memory_safety
+
 # ============================================================
 #  Run ALL tests
 #
@@ -468,7 +486,8 @@ test_all: build_all
 		$(BIN_DIR)/test_type_coercion \
 		$(BIN_DIR)/test_path_build \
 		$(BIN_DIR)/test_str_con_null \
-		$(BIN_DIR)/test_unicode; \
+		$(BIN_DIR)/test_unicode \
+		$(BIN_DIR)/test_memory_safety; \
 	do \
 		./$$BIN > $$OUTFILE 2>&1; \
 		RC=$$?; \
