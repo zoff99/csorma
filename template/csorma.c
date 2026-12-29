@@ -713,6 +713,12 @@ OrmaDatabase* OrmaDatabase_init(const uint8_t *directory_name, const uint32_t di
     }
     CSORMA_LOGGER_DEBUG("creating database");
     OrmaDatabase *o = (OrmaDatabase*)calloc(1, sizeof(OrmaDatabase));
+    if (o == NULL)
+    {
+        CSORMA_LOGGER_ERROR("out of memory");
+        sqlite3_close(db);
+        return NULL;
+    }
 
     // FIX: set a busy timeout so concurrent access retries instead of
     // failing immediately with SQLITE_BUSY. Without this, any concurrent
