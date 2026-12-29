@@ -351,16 +351,29 @@ __@@@FUNCS_FREE_STRS01@@@__
 __@@@TABLE@@@__* __new___@@@TABLElc@@@__(void *db)
 {
     __@@@TABLE@@@__ *t = calloc(1, sizeof(__@@@TABLE@@@__));
+    if (t == NULL)
+    {
+        CSORMA_LOGGER_ERROR("out of memory");
+        return NULL;
+    }
     // --------------
     t->sql_where = csorma_str_con(t->sql_where, __WHERE_INIT, strlen(__WHERE_INIT));
-    CSORMA_LOGGER_DEBUG("sql_where:%p %s", t->sql_where, t->sql_where->s);
     t->sql_set = csorma_str_con(t->sql_set, __SET_INIT, strlen(__SET_INIT));
-    CSORMA_LOGGER_DEBUG("sql_set:%p %s", t->sql_set, t->sql_set->s);
     t->sql_orderby = csorma_str_con(t->sql_orderby, __ORDER_BY, strlen(__ORDER_BY));
-    CSORMA_LOGGER_DEBUG("sql_orderby:%p %s", t->sql_orderby, t->sql_orderby->s);
     // --------------
     t->bind_where_vars = bindvar_init(t->bind_where_vars);
     t->bind_set_vars = bindvar_init(t->bind_set_vars);
+    // --------------
+    const bool sql_ok = csorma_str_is_ok(t->sql_where) && csorma_str_is_ok(t->sql_set) && csorma_str_is_ok(t->sql_orderby);
+    if ((!sql_ok) || (t->bind_where_vars == NULL) || (t->bind_set_vars == NULL))
+    {
+        CSORMA_LOGGER_ERROR("out of memory");
+        __free___@@@TABLElc@@@__(t);
+        return NULL;
+    }
+    CSORMA_LOGGER_DEBUG("sql_where:%p %s", t->sql_where, t->sql_where->s);
+    CSORMA_LOGGER_DEBUG("sql_set:%p %s", t->sql_set, t->sql_set->s);
+    CSORMA_LOGGER_DEBUG("sql_orderby:%p %s", t->sql_orderby, t->sql_orderby->s);
     // --------------
 
 
