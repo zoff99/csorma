@@ -507,6 +507,12 @@ void bind_all_where_bindvars(sqlite3_stmt *stmt, const OrmaBindvars *bind_where_
 void bind_to_set_sql_int(csorma_s *sql_set, OrmaBindvars *bind_set_vars, const char *static_text,
                         int64_t value_int_any, const BINDVAR_TYPE bt)
 {
+    if ((sql_set == NULL) || (bind_set_vars == NULL))
+    {
+        CSORMA_LOGGER_ERROR("NULL pointer given");
+        return;
+    }
+
     sql_set = csorma_str_con(sql_set, static_text, strlen(static_text));
     sql_set = csorma_str_int32t(sql_set, __BINDVAR_OFFSET_SET + bind_set_vars->items);
     sql_set = csorma_str_con_space(sql_set);
@@ -527,6 +533,14 @@ void bind_to_set_sql_int(csorma_s *sql_set, OrmaBindvars *bind_set_vars, const c
 void bind_to_set_sql_string(csorma_s *sql_set, OrmaBindvars *bind_set_vars, const char *static_text,
                         csorma_s *value_str, const BINDVAR_TYPE UNUSED(bt))
 {
+    if ((sql_set == NULL) || (bind_set_vars == NULL))
+    {
+        CSORMA_LOGGER_ERROR("NULL pointer given");
+        // HINT: this function owns `value_str`, so do not leak it
+        csorma_str_free(value_str);
+        return;
+    }
+
     sql_set = csorma_str_con(sql_set, static_text, strlen(static_text));
     sql_set = csorma_str_int32t(sql_set, __BINDVAR_OFFSET_SET + bind_set_vars->items);
     sql_set = csorma_str_con_space(sql_set);
@@ -535,7 +549,13 @@ void bind_to_set_sql_string(csorma_s *sql_set, OrmaBindvars *bind_set_vars, cons
 
 void add_to_orderby_asc_sql(csorma_s *sql_orderby, const char *column_name, const bool asc)
 {
-    if ((sql_orderby == NULL) || (sql_orderby->l == 0))
+    if ((sql_orderby == NULL) || (column_name == NULL))
+    {
+        CSORMA_LOGGER_ERROR("NULL pointer given");
+        return;
+    }
+
+    if (sql_orderby->l == 0)
     {
         const char* st1 = " order by ";
         sql_orderby = csorma_str_con(sql_orderby, st1, strlen(st1));
@@ -562,6 +582,12 @@ void add_to_orderby_asc_sql(csorma_s *sql_orderby, const char *column_name, cons
 void bind_to_where_sql_int(csorma_s *sql_where, OrmaBindvars *bind_where_vars, const char *static_text,
                         int64_t value_int_any, const BINDVAR_TYPE bt, const char* static_post_text)
 {
+    if ((sql_where == NULL) || (bind_where_vars == NULL))
+    {
+        CSORMA_LOGGER_ERROR("NULL pointer given");
+        return;
+    }
+
     sql_where = csorma_str_con(sql_where, static_text, strlen(static_text));
     sql_where = csorma_str_int32t(sql_where, __BINDVAR_OFFSET_WHERE + bind_where_vars->items);
     sql_where = csorma_str_con_space(sql_where);
@@ -583,6 +609,14 @@ void bind_to_where_sql_int(csorma_s *sql_where, OrmaBindvars *bind_where_vars, c
 void bind_to_where_sql_string(csorma_s *sql_where, OrmaBindvars *bind_where_vars, const char *static_text,
                         csorma_s *value_str, const BINDVAR_TYPE UNUSED(bt), const char* static_post_text)
 {
+    if ((sql_where == NULL) || (bind_where_vars == NULL))
+    {
+        CSORMA_LOGGER_ERROR("NULL pointer given");
+        // HINT: this function owns `value_str`, so do not leak it
+        csorma_str_free(value_str);
+        return;
+    }
+
     sql_where = csorma_str_con(sql_where, static_text, strlen(static_text));
     sql_where = csorma_str_int32t(sql_where, __BINDVAR_OFFSET_WHERE + bind_where_vars->items);
     sql_where = csorma_str_con_space(sql_where);
@@ -592,6 +626,12 @@ void bind_to_where_sql_string(csorma_s *sql_where, OrmaBindvars *bind_where_vars
 
 void add_to_where_sql_string(csorma_s *sql_where, const char *static_text)
 {
+    if ((sql_where == NULL) || (static_text == NULL))
+    {
+        CSORMA_LOGGER_ERROR("NULL pointer given");
+        return;
+    }
+
     sql_where = csorma_str_con(sql_where, static_text, strlen(static_text));
 }
 
