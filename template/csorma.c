@@ -746,6 +746,11 @@ OrmaDatabase* OrmaDatabase_init(const uint8_t *directory_name, const uint32_t di
 int OrmaDatabase_key(OrmaDatabase *o, const uint8_t *key, const uint32_t key_len)
 {
 #ifdef ENCRYPT_CSORMA
+    if ((o == NULL) || (o->db == NULL) || (key == NULL))
+    {
+        CSORMA_LOGGER_ERROR("NULL pointer given");
+        return CSORMA_GENERIC_RESULT_ERROR;
+    }
     int result = sqlite3_key(o->db, key, key_len);
     return result;
 #else
