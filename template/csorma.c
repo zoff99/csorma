@@ -31,6 +31,8 @@ extern "C" {
 pthread_mutex_t __sorma_global_last_inserted_rowid___mutex = PTHREAD_MUTEX_INITIALIZER;
 const char* BINDVAR_TYPE_NAME[] = { "Int", "Long", "String", "Boolean" };
 static OrmaDatabase_schema_upgrade_callback *OrmaDatabase_self_schema_upgrade_callback = NULL;
+// HINT: lock this to read or write OrmaDatabase_self_schema_upgrade_callback
+static pthread_mutex_t schema_upgrade_callback_mutex = PTHREAD_MUTEX_INITIALIZER;
 
 csorma_s *csorma_str2_build(const char *b1)
 {
@@ -885,7 +887,17 @@ int64_t OrmaDatabase_run_sql_int64(const OrmaDatabase *o, const uint8_t *sqltxt)
 
 void OrmaDatabase_set_schema_upgrade_callback(OrmaDatabase_schema_upgrade_callback *schema_upgrade_callback)
 {
+    pthread_mutex_lock(&schema_upgrade_callback_mutex);
     OrmaDatabase_self_schema_upgrade_callback = schema_upgrade_callback;
+    pthread_mutex_unlock(&schema_upgrade_callback_mutex);
+}
+
+static OrmaDatabase_schema_upgrade_callback *get_schema_upgrade_callback(void)
+{
+    pthread_mutex_lock(&schema_upgrade_callback_mutex);
+    OrmaDatabase_schema_upgrade_callback *callback = OrmaDatabase_self_schema_upgrade_callback;
+    pthread_mutex_unlock(&schema_upgrade_callback_mutex);
+    return callback;
 }
 
 static uint32_t get_current_db_version(const OrmaDatabase *o)
@@ -947,9 +959,11 @@ void OrmaDatabase_do_schema_upgrade(const OrmaDatabase *o, uint32_t target_schem
         for (uint32_t cur=current_db_schema_version;cur<THIS_DB_SCHEMA_VERSION;cur++)
         {
             CSORMA_LOGGER_INFO("calling schema upgrade callback function for %d -> %d", (int)cur, (int)(cur + 1));
-            if (OrmaDatabase_self_schema_upgrade_callback != NULL)
+            // HINT: use a local copy, another thread could change the global one at any time
+            OrmaDatabase_schema_upgrade_callback *callback = get_schema_upgrade_callback();
+            if (callback != NULL)
             {
-                OrmaDatabase_self_schema_upgrade_callback(cur, (cur + 1));
+                callback(cur, (cur + 1));
             }
         }
     }
