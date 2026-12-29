@@ -60,13 +60,24 @@ static __@@@TABLE@@@__List* _to_list(__@@@TABLE@@@__* t)
     t->sql_start = csorma_str_con(t->sql_start, __TABLE_NAME, strlen(__TABLE_NAME));
     t->sql_start = csorma_str_con(t->sql_start, "\"", strlen("\""));
 
-    sqlite3_stmt *res;
+    sqlite3_stmt *res = NULL;
     csorma_s *sql_txt = csorma_str_con2(NULL, t->sql_start);
     sql_txt = csorma_str_con2(sql_txt, t->sql_where);
     sql_txt = csorma_str_con2(sql_txt, t->sql_orderby);
-    if (CSORMA_TRACE) { CSORMA_LOGGER_ALWAYS("%s", sql_txt->s); }
 
-    int rc = sqlite3_prepare_v2(t->db, (const char *)sql_txt->s, -1, &res, 0);
+    int rc = SQLITE_NOMEM;
+    if (csorma_str_is_ok(sql_txt))
+    {
+        if (CSORMA_TRACE)
+        {
+            CSORMA_LOGGER_ALWAYS("%s", sql_txt->s);
+        }
+        rc = sqlite3_prepare_v2(t->db, (const char *)sql_txt->s, -1, &res, 0);
+    }
+    else
+    {
+        CSORMA_LOGGER_ERROR("SQL text is incomplete, it will not be run");
+    }
     CSORMA_LOGGER_DEBUG("rc=%d", rc);
     CSORMA_LOGGER_DEBUG("err=%s", sqlite3_errmsg(t->db));
 
@@ -146,12 +157,23 @@ static int64_t _count(__@@@TABLE@@@__* t)
     t->sql_start = csorma_str_con(t->sql_start, __TABLE_NAME, strlen(__TABLE_NAME));
     t->sql_start = csorma_str_con(t->sql_start, "\"", strlen("\""));
 
-    sqlite3_stmt *res;
+    sqlite3_stmt *res = NULL;
     csorma_s *sql_txt = csorma_str_con2(NULL, t->sql_start);
     sql_txt = csorma_str_con2(sql_txt, t->sql_where);
-    if (CSORMA_TRACE) { CSORMA_LOGGER_ALWAYS("%s", sql_txt->s); }
 
-    int rc = sqlite3_prepare_v2(t->db, (const char *)sql_txt->s, -1, &res, 0);
+    int rc = SQLITE_NOMEM;
+    if (csorma_str_is_ok(sql_txt))
+    {
+        if (CSORMA_TRACE)
+        {
+            CSORMA_LOGGER_ALWAYS("%s", sql_txt->s);
+        }
+        rc = sqlite3_prepare_v2(t->db, (const char *)sql_txt->s, -1, &res, 0);
+    }
+    else
+    {
+        CSORMA_LOGGER_ERROR("SQL text is incomplete, it will not be run");
+    }
     CSORMA_LOGGER_DEBUG("rc=%d", rc);
     CSORMA_LOGGER_DEBUG("err=%s", sqlite3_errmsg(t->db));
 
@@ -195,13 +217,24 @@ static int64_t _execute(__@@@TABLE@@@__ *t)
         return afftect_rows;
     }
 
-    sqlite3_stmt *res;
+    sqlite3_stmt *res = NULL;
     csorma_s *sql_txt = csorma_str_con2(NULL, t->sql_start);
     sql_txt = csorma_str_con2(sql_txt, t->sql_set);
     sql_txt = csorma_str_con2(sql_txt, t->sql_where);
-    if (CSORMA_TRACE) { CSORMA_LOGGER_ALWAYS("%s", sql_txt->s); }
 
-    int rc = sqlite3_prepare_v2(t->db, (const char *)sql_txt->s, -1, &res, 0);
+    int rc = SQLITE_NOMEM;
+    if (csorma_str_is_ok(sql_txt))
+    {
+        if (CSORMA_TRACE)
+        {
+            CSORMA_LOGGER_ALWAYS("%s", sql_txt->s);
+        }
+        rc = sqlite3_prepare_v2(t->db, (const char *)sql_txt->s, -1, &res, 0);
+    }
+    else
+    {
+        CSORMA_LOGGER_ERROR("SQL text is incomplete, it will not be run");
+    }
     CSORMA_LOGGER_DEBUG("rc=%d", rc);
     CSORMA_LOGGER_DEBUG("err=%s", sqlite3_errmsg(t->db));
 
@@ -254,15 +287,26 @@ int64_t __insert_into___@@@TABLElc@@@__(__@@@TABLE@@@__ *t)
     t->sql_start = csorma_str_con(t->sql_start, __TABLE_NAME, strlen(__TABLE_NAME));
     t->sql_start = csorma_str_con(t->sql_start, "\"", strlen("\""));
 
-    sqlite3_stmt *res;
+    sqlite3_stmt *res = NULL;
     csorma_s *sql_txt = csorma_str_con2(NULL, t->sql_start);
 
 __@@@COLUMNS_INSERTER_01@@@__
 
     sql_txt = csorma_str_con(sql_txt, sql1, strlen(sql1));
-    if (CSORMA_TRACE) { CSORMA_LOGGER_ALWAYS("%s", sql_txt->s); }
 
-    int rc = sqlite3_prepare_v2(t->db, (const char *)sql_txt->s, -1, &res, 0);
+    int rc = SQLITE_NOMEM;
+    if (csorma_str_is_ok(sql_txt))
+    {
+        if (CSORMA_TRACE)
+        {
+            CSORMA_LOGGER_ALWAYS("%s", sql_txt->s);
+        }
+        rc = sqlite3_prepare_v2(t->db, (const char *)sql_txt->s, -1, &res, 0);
+    }
+    else
+    {
+        CSORMA_LOGGER_ERROR("SQL text is incomplete, it will not be run");
+    }
     CSORMA_LOGGER_DEBUG("rc=%d", rc);
     CSORMA_LOGGER_DEBUG("err=%s", sqlite3_errmsg(t->db));
 
