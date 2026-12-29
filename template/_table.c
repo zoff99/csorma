@@ -41,9 +41,19 @@ static bool __append___@@@TABLElc@@@___list(__@@@TABLE@@@__List *l, __@@@TABLE@@
 
 static __@@@TABLE@@@__List* _to_list(__@@@TABLE@@@__* t)
 {
+    if (t == NULL)
+    {
+        return NULL;
+    }
+
+    // HINT: calloc sets items to 0 and l to NULL
     __@@@TABLE@@@__List *result = calloc(1, sizeof(__@@@TABLE@@@__List));
-    result->items = 0;
-    result->l = NULL;
+    if (result == NULL)
+    {
+        CSORMA_LOGGER_ERROR("out of memory");
+        __free___@@@TABLElc@@@__(t);
+        return NULL;
+    }
 
     t->sql_start = csorma_str_con(t->sql_start, __SELECT_START, strlen(__SELECT_START));
     t->sql_start = csorma_str_con(t->sql_start, "\"", strlen("\""));
@@ -125,6 +135,11 @@ __@@@COLUMNS_SETTERS_01@@@__
 static int64_t _count(__@@@TABLE@@@__* t)
 {
     int64_t result = -1;
+
+    if (t == NULL)
+    {
+        return result;
+    }
 
     t->sql_start = csorma_str_con(t->sql_start, __SELECT_COUNT_START, strlen(__SELECT_COUNT_START));
     t->sql_start = csorma_str_con(t->sql_start, "\"", strlen("\""));
