@@ -337,6 +337,20 @@ cd ./cfil_unit_test/
 ./run_docker_filc.sh
 ```
 
+### Test coverage
+Coverage shows how much of the code is really used when all tests are run. Lines that are never used can hide bugs.<br>
+It is measured for the csorma code and for the generated code of the example tables, but not for SQLite itself.
+<br>
+<img src="https://github.com/zoff99/csorma/releases/download/nightly/coverage_01_screen.png" width="600">
+<br>
+CI makes this image from the real console output on each push to master.
+The commit and the date and time (UTC) at the bottom show how old it is.<br>
+to measure it yourself, you need gcc, make, java and gcovr:
+```bash
+cd ./unit_test/
+./run_coverage.sh
+```
+
 ### Automated Screenshots taken from CI
 <img src="https://github.com/zoff99/csorma/releases/download/nightly/console_01_screen-0.png" width="300">
 <br>
