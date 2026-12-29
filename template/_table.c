@@ -48,14 +48,14 @@ static __@@@TABLE@@@__List* _to_list(__@@@TABLE@@@__* t)
 
     // HINT: calloc sets items to 0 and l to NULL (still set it below, for clarity)
     __@@@TABLE@@@__List *result = calloc(1, sizeof(__@@@TABLE@@@__List));
-    result->items = 0;
-    result->l = NULL;
     if (result == NULL)
     {
         CSORMA_LOGGER_ERROR("out of memory");
         __free___@@@TABLElc@@@__(t);
         return NULL;
     }
+    result->items = 0;
+    result->l = NULL;
 
     t->sql_start = csorma_str_con(t->sql_start, __SELECT_START, strlen(__SELECT_START));
     t->sql_start = csorma_str_con(t->sql_start, "\"", strlen("\""));
