@@ -115,6 +115,10 @@ csorma_s *csorma_str_con2(csorma_s *out, csorma_s *append)
     if (out == NULL)
     {
         out = calloc(1, sizeof(csorma_s));
+        if (out == NULL)
+        {
+            return NULL;
+        }
     }
 
     return csorma_str_con(out, (const char *)append->s, append->l);
@@ -145,6 +149,10 @@ csorma_s *csorma_str_con(csorma_s *out, const char *b1, const uint32_t b1_len)
     if (out == NULL)
     {
         out = calloc(1, sizeof(csorma_s));
+        if (out == NULL)
+        {
+            return NULL;
+        }
     }
 
     // FIX: guard against NULL b1.
