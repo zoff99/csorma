@@ -416,6 +416,10 @@ __@@@TABLE@@@__* __update___@@@TABLElc@@@__(void *db)
 {
     CSORMA_LOGGER_DEBUG("db: %p", db);
     __@@@TABLE@@@__ *t = __new___@@@TABLElc@@@__(db);
+    if (t == NULL)
+    {
+        return NULL;
+    }
     t->sql_start = csorma_str_con(t->sql_start, __UPDATE_START, strlen(__UPDATE_START));
     t->sql_start = csorma_str_con(t->sql_start, "\"", strlen("\""));
     t->sql_start = csorma_str_con(t->sql_start, __TABLE_NAME, strlen(__TABLE_NAME));
@@ -427,6 +431,10 @@ __@@@TABLE@@@__* __delete_from___@@@TABLElc@@@__(void *db)
 {
     CSORMA_LOGGER_DEBUG("db: %p", db);
     __@@@TABLE@@@__ *t = __new___@@@TABLElc@@@__(db);
+    if (t == NULL)
+    {
+        return NULL;
+    }
     t->sql_start = csorma_str_con(t->sql_start, __DELETE_START, strlen(__DELETE_START));
     t->sql_start = csorma_str_con(t->sql_start, "\"", strlen("\""));
     t->sql_start = csorma_str_con(t->sql_start, __TABLE_NAME, strlen(__TABLE_NAME));
