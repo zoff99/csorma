@@ -109,11 +109,18 @@ static __@@@TABLE@@@__List* _to_list(__@@@TABLE@@@__* t)
             {
                 break;
             }
+            // HINT: set to false below, when a string column could not be read
+            bool row_ok = true;
             // -----
 __@@@COLUMNS_SETTERS_01@@@__
             // -----
-            if (!__append___@@@TABLElc@@@___list(result, tx))
+            if (row_ok)
             {
+                row_ok = __append___@@@TABLElc@@@___list(result, tx);
+            }
+            if (!row_ok)
+            {
+                CSORMA_LOGGER_ERROR("could not read row, stop reading");
                 __free___@@@TABLElc@@@__(tx);
                 break;
             }
