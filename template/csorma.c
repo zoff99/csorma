@@ -27,7 +27,8 @@ extern "C" {
 # define UNUSED(x) x
 #endif
 
-pthread_mutex_t __sorma_global_last_inserted_rowid___mutex;
+// HINT: shared by all open databases, so it is initialized only once here
+pthread_mutex_t __sorma_global_last_inserted_rowid___mutex = PTHREAD_MUTEX_INITIALIZER;
 const char* BINDVAR_TYPE_NAME[] = { "Int", "Long", "String", "Boolean" };
 static OrmaDatabase_schema_upgrade_callback *OrmaDatabase_self_schema_upgrade_callback = NULL;
 
@@ -712,17 +713,6 @@ OrmaDatabase* OrmaDatabase_init(const uint8_t *directory_name, const uint32_t di
     }
     CSORMA_LOGGER_DEBUG("creating database");
     OrmaDatabase *o = (OrmaDatabase*)calloc(1, sizeof(OrmaDatabase));
-
-    if (pthread_mutex_init(&__sorma_global_last_inserted_rowid___mutex, NULL) != 0)
-    {
-        CSORMA_LOGGER_ERROR("error creating __sorma_global_last_inserted_rowid___mutex");
-        CSORMA_LOGGER_DEBUG("closing database");
-        sqlite3_close(db);
-        free(o);
-        CSORMA_LOGGER_DEBUG("database closed");
-        return NULL;
-    }
-    CSORMA_LOGGER_DEBUG("__sorma_global_last_inserted_rowid___mutex created");
 
     // FIX: set a busy timeout so concurrent access retries instead of
     // failing immediately with SQLITE_BUSY. Without this, any concurrent
