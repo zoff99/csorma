@@ -37,7 +37,14 @@ csorma_s *csorma_str2_build(const char *b1)
     {
         return NULL;
     }
-    const uint32_t b1_len = strlen(b1);
+    const size_t full_len = strlen(b1);
+    // HINT: the length is stored in 32 bits, and we need 1 more byte for the NULL terminator
+    if (full_len >= UINT32_MAX)
+    {
+        CSORMA_LOGGER_ERROR("string is too long");
+        return NULL;
+    }
+    const uint32_t b1_len = (uint32_t)full_len;
     csorma_s *out = calloc(1, sizeof(csorma_s));
     if (out == NULL)
     {
@@ -66,6 +73,13 @@ csorma_s *csorma_str_build(const char *b1, const uint32_t b1_len)
     // the behavior of csorma_str2_build(NULL).
     if (b1 == NULL)
     {
+        return NULL;
+    }
+
+    // HINT: b1_len + 1 would wrap around to 0
+    if (b1_len == UINT32_MAX)
+    {
+        CSORMA_LOGGER_ERROR("string is too long");
         return NULL;
     }
 
@@ -139,6 +153,13 @@ csorma_s *csorma_str_con(csorma_s *out, const char *b1, const uint32_t b1_len)
     // so return the string unchanged.
     if (b1 == NULL)
     {
+        return out;
+    }
+
+    // HINT: out->l + b1_len + 1 must fit into 32 bits, or it would wrap around
+    if (b1_len >= (UINT32_MAX - out->l))
+    {
+        CSORMA_LOGGER_ERROR("string would get too long");
         return out;
     }
 
