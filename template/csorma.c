@@ -121,6 +121,12 @@ csorma_s *csorma_str_con2(csorma_s *out, csorma_s *append)
         }
     }
 
+    // HINT: when a part is incomplete, then the whole string is incomplete
+    if (append->failed != 0)
+    {
+        out->failed = 1;
+    }
+
     return csorma_str_con(out, (const char *)append->s, append->l);
 }
 
@@ -168,6 +174,7 @@ csorma_s *csorma_str_con(csorma_s *out, const char *b1, const uint32_t b1_len)
     if (b1_len >= (UINT32_MAX - out->l))
     {
         CSORMA_LOGGER_ERROR("string would get too long");
+        out->failed = 1;
         return out;
     }
 
@@ -176,6 +183,7 @@ csorma_s *csorma_str_con(csorma_s *out, const char *b1, const uint32_t b1_len)
     if (new_s == NULL)
     {
         CSORMA_LOGGER_ERROR("out of memory, returning original data");
+        out->failed = 1;
         return out;  /* original data preserved */
     }
     if (out->s != NULL)
@@ -206,6 +214,27 @@ void csorma_str_free(csorma_s *s)
     }
     free(s->s);
     free(s);
+}
+
+/*
+ * returns true  when the string exists and is complete
+ *         false when it is NULL, or when some text could not be added to it
+ */
+bool csorma_str_is_ok(const csorma_s *s)
+{
+    if (s == NULL)
+    {
+        return false;
+    }
+    if (s->s == NULL)
+    {
+        return false;
+    }
+    if (s->failed != 0)
+    {
+        return false;
+    }
+    return true;
 }
 
 void bindvar_dump(OrmaBindvars *b, int32_t offset)
