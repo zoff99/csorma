@@ -504,6 +504,15 @@ void bind_all_where_bindvars(sqlite3_stmt *stmt, const OrmaBindvars *bind_where_
     }
 }
 
+// HINT: when a bindvar could not be added, then the SQL text must not be used
+static void mark_sql_if_bindvar_missing(csorma_s *sql, const OrmaBindvars *bind_vars, const int64_t items_before)
+{
+    if (bind_vars->items == items_before)
+    {
+        sql->failed = 1;
+    }
+}
+
 void bind_to_set_sql_int(csorma_s *sql_set, OrmaBindvars *bind_set_vars, const char *static_text,
                         int64_t value_int_any, const BINDVAR_TYPE bt)
 {
@@ -513,6 +522,7 @@ void bind_to_set_sql_int(csorma_s *sql_set, OrmaBindvars *bind_set_vars, const c
         return;
     }
 
+    const int64_t items_before = bind_set_vars->items;
     sql_set = csorma_str_con(sql_set, static_text, strlen(static_text));
     sql_set = csorma_str_int32t(sql_set, __BINDVAR_OFFSET_SET + bind_set_vars->items);
     sql_set = csorma_str_con_space(sql_set);
@@ -528,6 +538,7 @@ void bind_to_set_sql_int(csorma_s *sql_set, OrmaBindvars *bind_set_vars, const c
     {
         bind_set_vars = bindvar_add_n(bind_set_vars, (bool)value_int_any, BINDVAR_TYPE_Boolean);
     }
+    mark_sql_if_bindvar_missing(sql_set, bind_set_vars, items_before);
 }
 
 void bind_to_set_sql_string(csorma_s *sql_set, OrmaBindvars *bind_set_vars, const char *static_text,
@@ -541,10 +552,12 @@ void bind_to_set_sql_string(csorma_s *sql_set, OrmaBindvars *bind_set_vars, cons
         return;
     }
 
+    const int64_t items_before = bind_set_vars->items;
     sql_set = csorma_str_con(sql_set, static_text, strlen(static_text));
     sql_set = csorma_str_int32t(sql_set, __BINDVAR_OFFSET_SET + bind_set_vars->items);
     sql_set = csorma_str_con_space(sql_set);
     bind_set_vars = bindvar_add_s(bind_set_vars, value_str);
+    mark_sql_if_bindvar_missing(sql_set, bind_set_vars, items_before);
 }
 
 void add_to_orderby_asc_sql(csorma_s *sql_orderby, const char *column_name, const bool asc)
@@ -588,6 +601,7 @@ void bind_to_where_sql_int(csorma_s *sql_where, OrmaBindvars *bind_where_vars, c
         return;
     }
 
+    const int64_t items_before = bind_where_vars->items;
     sql_where = csorma_str_con(sql_where, static_text, strlen(static_text));
     sql_where = csorma_str_int32t(sql_where, __BINDVAR_OFFSET_WHERE + bind_where_vars->items);
     sql_where = csorma_str_con_space(sql_where);
@@ -604,6 +618,7 @@ void bind_to_where_sql_int(csorma_s *sql_where, OrmaBindvars *bind_where_vars, c
     {
         bind_where_vars = bindvar_add_n(bind_where_vars, (bool)value_int_any, BINDVAR_TYPE_Boolean);
     }
+    mark_sql_if_bindvar_missing(sql_where, bind_where_vars, items_before);
 }
 
 void bind_to_where_sql_string(csorma_s *sql_where, OrmaBindvars *bind_where_vars, const char *static_text,
@@ -617,11 +632,13 @@ void bind_to_where_sql_string(csorma_s *sql_where, OrmaBindvars *bind_where_vars
         return;
     }
 
+    const int64_t items_before = bind_where_vars->items;
     sql_where = csorma_str_con(sql_where, static_text, strlen(static_text));
     sql_where = csorma_str_int32t(sql_where, __BINDVAR_OFFSET_WHERE + bind_where_vars->items);
     sql_where = csorma_str_con_space(sql_where);
     sql_where = csorma_str_con(sql_where, static_post_text, strlen(static_post_text));
     bind_where_vars = bindvar_add_s(bind_where_vars, value_str);
+    mark_sql_if_bindvar_missing(sql_where, bind_where_vars, items_before);
 }
 
 void add_to_where_sql_string(csorma_s *sql_where, const char *static_text)
