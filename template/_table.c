@@ -19,23 +19,20 @@ static void __free_all_bindvars(__@@@TABLE@@@__ *t)
     bindvar_free(t->bind_where_vars);
 }
 
-static __@@@TABLE@@@__List* __append___@@@TABLElc@@@___list(__@@@TABLE@@@__List *l, __@@@TABLE@@@__ *t)
+// HINT: returns false when out of memory. then the list is unchanged and the caller still owns `t`
+static bool __append___@@@TABLElc@@@___list(__@@@TABLE@@@__List *l, __@@@TABLE@@@__ *t)
 {
-    if (l == NULL)
+    size_t new_size = sizeof(__@@@TABLE@@@__ *) * ((size_t)l->items + 1);
+    __@@@TABLE@@@__ **new_l = realloc(l->l, new_size);
+    if (new_l == NULL)
     {
-        return NULL;
+        CSORMA_LOGGER_ERROR("out of memory");
+        return false;
     }
-    int psize = sizeof(__@@@TABLE@@@__ *);
-    int size = psize * (l->items + 1);
-    l->l = realloc(l->l, size);
-    uint8_t *m_t = (uint8_t *)l->l;
-    m_t = m_t + (l->items * psize);
-    memset(m_t, 0, psize);
-    __@@@TABLE@@@__ **mt2 = l->l;
-    mt2 = mt2 + l->items;
-    *mt2 = t;
+    l->l = new_l;
+    l->l[l->items] = t;
     l->items++;
-    return l;
+    return true;
 }
 
 // --------- main DB access functions ---------
@@ -87,10 +84,18 @@ static __@@@TABLE@@@__List* _to_list(__@@@TABLE@@@__* t)
 
             // --------------------------------
             __@@@TABLE@@@__ *tx = __new___@@@TABLElc@@@__(t->db);
+            if (tx == NULL)
+            {
+                break;
+            }
             // -----
 __@@@COLUMNS_SETTERS_01@@@__
             // -----
-            result = __append___@@@TABLElc@@@___list(result, tx);
+            if (!__append___@@@TABLElc@@@___list(result, tx))
+            {
+                __free___@@@TABLElc@@@__(tx);
+                break;
+            }
             // --------------------------------
         }
         else if (step == SQLITE_BUSY)
