@@ -654,7 +654,16 @@ void add_to_where_sql_string(csorma_s *sql_where, const char *static_text)
 
 static uint8_t* str_buf_concat(const uint8_t *b1, const uint32_t b1_len, const uint8_t *b2, const uint32_t b2_len)
 {
-    uint8_t *out = calloc(1, b1_len + b2_len + 1);
+    if (((b1 == NULL) && (b1_len > 0)) || ((b2 == NULL) && (b2_len > 0)))
+    {
+        return NULL;
+    }
+    // HINT: b1_len + b2_len + 1 must fit into 32 bits, or it would wrap around
+    if (b2_len >= (UINT32_MAX - b1_len))
+    {
+        return NULL;
+    }
+    uint8_t *out = calloc(1, (size_t)b1_len + b2_len + 1);
     if (out == NULL)
     {
         return NULL;
