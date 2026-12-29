@@ -311,6 +311,7 @@ void __free___@@@TABLElc@@@___list(__@@@TABLE@@@__List *l)
 
     if (l->l == NULL)
     {
+        free(l);
         return;
     }
 
