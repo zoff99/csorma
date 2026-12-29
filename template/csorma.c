@@ -171,20 +171,24 @@ csorma_s *csorma_str_con(csorma_s *out, const char *b1, const uint32_t b1_len)
         return out;
     }
 
-    out->s = realloc(out->s, out->l + b1_len + 1);
-    if (out->s == NULL)
+    // HINT: use a new buffer and free the old one last, because `b1` can point into the old one
+    uint8_t *new_s = calloc(1, (size_t)out->l + b1_len + 1);
+    if (new_s == NULL)
     {
-        // HINT: what to do here?? FIX ME
-        CSORMA_LOGGER_ERROR("!! PANIC !! realloc failed, returning original data !!");
+        CSORMA_LOGGER_ERROR("out of memory, returning original data");
         return out;  /* original data preserved */
     }
-    // HINT: set the "current" end position
-    out->cur = out->s + out->l;
-    // HINT: zero out the new region of the buffer including the zero byte at the end
-    memset(out->cur, 0, b1_len + 1);
+    if (out->s != NULL)
+    {
+        memcpy(new_s, out->s, out->l);
+    }
     CSORMA_LOGGER_DEBUG("%d %p", b1_len, b1);
     // HINT: add the new string `b1` at the end
-    memcpy(out->cur, b1, b1_len);
+    memcpy(new_s + out->l, b1, b1_len);
+    free(out->s);
+    out->s = new_s;
+    // HINT: set the "current" end position
+    out->cur = out->s + out->l;
     // HINT: set the new length (this is without NULL terminator)
     out->l = out->l + b1_len;
     // HINT: set the new "current" end position
