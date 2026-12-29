@@ -39,6 +39,22 @@ run_step() {
     fi
 }
 
+# run the canary with a bug on purpose. Fil-C must stop it, or the whole run fails
+# HINT: the log file is not named *.log, so this error is not counted at the end
+# usage: canary_must_be_caught <name of the bug>
+canary_must_be_caught() {
+    local bug_="$1"
+    local log_=/artefacts/canary_"$bug_".txt
+    timeout -k 5 60 ./canary "$bug_" > "$log_" 2>&1
+    local rc_=$?
+    if [ $rc_ -eq 0 ] || ! grep -a -q "filc safety error" "$log_"; then
+        echo "ERR: Fil-C did not catch the canary bug: $bug_ (exit code $rc_)"
+        cat "$log_"
+        finish 1
+    fi
+    echo "OK : Fil-C caught the canary bug: $bug_"
+}
+
 # let the user of the host delete the files, and exit
 finish() {
     chmod a+rwX -R /workspace/ /artefacts/
@@ -48,11 +64,23 @@ finish() {
 headline "Fil-C version"
 "$CC" --version
 
-rm -f /artefacts/*.log
+rm -f /artefacts/*.log /artefacts/canary_*.txt
 echo "make a local copy ..."
 rsync -a --delete --exclude=".git" --exclude="cfil_unit_test/artefacts" \
     --exclude="cfil_unit_test/workspace" --exclude="_build" --exclude="_bin" \
     /csorma/ /workspace/ || finish 1
+
+headline "canary: does Fil-C catch bugs?"
+cd /workspace/cfil_unit_test/ || finish 1
+run_step canary_build "$CC" $filc_flags_ canary.c -o canary
+# HINT: without a bug the canary must work, or a broken compiler would look like a caught bug
+run_step canary_no_bug ./canary none
+if [ $result_ -ne 0 ]; then
+    echo "ERR: the canary does not work"
+    finish 1
+fi
+canary_must_be_caught overflow
+canary_must_be_caught use_after_free
 
 headline "tests in unit_test/"
 cd /workspace/unit_test/ || finish 1
