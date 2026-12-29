@@ -503,7 +503,10 @@ test_all: build_all
 	fi; \
 	echo "============================================================"; \
 	echo ""; \
-	exit $$TOTAL_FAILED
+	if [ $$SUITES_FAILED -ne 0 ]; then \
+		echo "    >>> $$SUITES_FAILED SUITE(S) FAILED OR CRASHED <<<"; \
+		exit 1; \
+	fi
 
 # ============================================================
 #  Sanitized builds
