@@ -781,7 +781,8 @@ void OrmaDatabase_shutdown(OrmaDatabase *o)
         return;
     }
     CSORMA_LOGGER_DEBUG("closing database");
-    sqlite3_close(o->db);
+    // HINT: with open statements sqlite3_close() fails and leaks. sqlite3_close_v2() waits for them.
+    sqlite3_close_v2(o->db);
     CSORMA_LOGGER_DEBUG("database closed");
     o->db = NULL;
     o->user_data = NULL;
