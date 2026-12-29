@@ -14,7 +14,9 @@
 
 #include <stdbool.h>
 #include <stddef.h>
+#include <stdint.h>
 #include <stdlib.h>
+#include <string.h>
 
 /* the allocation with this number fails. 0 means that nothing fails */
 static int fail_at = 0;
@@ -44,11 +46,25 @@ static void *test_realloc(void *ptr, size_t size)
     return realloc(ptr, size);
 }
 
+/* a real string of this length would need 4 GB of memory */
+static bool strlen_is_huge = false;
+
+static size_t test_strlen(const char *text)
+{
+    if (strlen_is_huge)
+    {
+        return UINT32_MAX;
+    }
+    return strlen(text);
+}
+
 #define calloc test_calloc
 #define realloc test_realloc
+#define strlen test_strlen
 #include "csorma.c"
 #undef calloc
 #undef realloc
+#undef strlen
 
 #include "test_framework.h"
 
@@ -89,6 +105,11 @@ static bool t_too_long_strings_are_rejected(void)
 {
     csorma_s *s = csorma_str_build("x", UINT32_MAX);
     T_ASSERT_PTR_NULL(s, "too long for build");
+
+    strlen_is_huge = true;
+    s = csorma_str2_build("x");
+    strlen_is_huge = false;
+    T_ASSERT_PTR_NULL(s, "too long for build2");
 
     s = csorma_str2_build("abc");
     T_ASSERT_PTR_NOT_NULL(s, "string created");
@@ -204,6 +225,22 @@ static bool t_clause_out_of_memory(void)
     return true;
 }
 
+static bool t_bindvar_without_list_out_of_memory(void)
+{
+    // HINT: without a list a new one is made. here this fails
+    csorma_s *text = csorma_str2_build("text");
+    start_failing_at(1);
+    OrmaBindvars *b = bindvar_add_s(NULL, text); // HINT: this also frees `text`
+    stop_failing();
+    T_ASSERT_PTR_NULL(b, "no list for a string");
+
+    start_failing_at(1);
+    b = bindvar_add_n(NULL, 1, BINDVAR_TYPE_Int);
+    stop_failing();
+    T_ASSERT_PTR_NULL(b, "no list for a number");
+    return true;
+}
+
 /* ============================================================
  *  Database functions
  * ============================================================ */
@@ -284,6 +321,7 @@ int main(void)
     RUN_TEST(t_bindvar_dump_null);
     RUN_TEST(t_clause_null_pointers);
     RUN_TEST(t_clause_out_of_memory);
+    RUN_TEST(t_bindvar_without_list_out_of_memory);
     SUITE_END();
 
     TEST_SUITE("Database functions");
