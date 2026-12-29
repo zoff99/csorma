@@ -921,7 +921,14 @@ static void set_new_db_version(const OrmaDatabase *o, int new_version)
     out = csorma_str_int32t(out, new_version);
     const char *end_part = "';";
     out = csorma_str_con(out, end_part, strlen(end_part));
-    OrmaDatabase_run_multi_sql(o, out->s);
+    if (csorma_str_is_ok(out))
+    {
+        OrmaDatabase_run_multi_sql(o, out->s);
+    }
+    else
+    {
+        CSORMA_LOGGER_ERROR("out of memory, DB version not updated");
+    }
     csorma_str_free(out);
 }
 
