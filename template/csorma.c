@@ -822,9 +822,20 @@ CSORMA_GENERIC_RESULT OrmaDatabase_run_multi_sql(const OrmaDatabase *o, const ui
 
 int64_t OrmaDatabase_run_sql_int64(const OrmaDatabase *o, const uint8_t *sqltxt)
 {
+    if ((o == NULL) || (o->db == NULL))
+    {
+        CSORMA_LOGGER_ERROR("database is NULL");
+        return 0;
+    }
+
     int64_t result = 0;
-    sqlite3_stmt *res;
+    sqlite3_stmt *res = NULL;
     csorma_s *sql_txt = csorma_str2_build((const char *)sqltxt);
+    if (sql_txt == NULL)
+    {
+        CSORMA_LOGGER_ERROR("SQL text is NULL or out of memory");
+        return 0;
+    }
     if (CSORMA_TRACE) { CSORMA_LOGGER_ALWAYS("%s", sql_txt->s); }
 
     int rc = sqlite3_prepare_v2(o->db, (const char *)sql_txt->s, -1, &res, 0);
